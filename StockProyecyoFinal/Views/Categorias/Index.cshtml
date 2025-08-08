@@ -1,0 +1,190 @@
+﻿@model IEnumerable<StockProyecyoFinal.Models.Categoria>
+
+@{
+    ViewData["Title"] = "Gestión de Categorías";
+    var currentPage = (int)ViewData["CurrentPage"];
+    var totalPages = (int)ViewData["TotalPages"];
+    var pageSize = (int)ViewData["PageSize"];
+    var searchStringNombre = ViewData["CurrentFilterNombre"] as string;
+    var showInactive = (bool)ViewData["ShowInactive"];
+}
+<div class="container mt-4">
+    <h1 class="mb-4 text-primary"><i class ="bi bi-tag"></i> Gestión de Categorías</h1>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <p class="mb-0">
+            <a asp-action="Create" class="btn btn-success me-2">
+                <i class="bi bi-folder-plus"></i> Registrar Nueva Categoría
+            </a>
+            @if (showInactive)
+            {
+                <a asp-action="Index" asp-route-showInactive="false" class="btn btn-info">
+                    <i class="bi bi-eye-fill"></i> Ver Categorías Activas
+                </a>
+            }
+            else
+            {
+                <a asp-action="Index" asp-route-showInactive="true" class="btn btn-warning">
+                    <i class="bi bi-eye-slash-fill"></i> Ver Categorías Inactivas
+                </a>
+            }
+        </p>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header text-white bg-dark">
+            <h5 class="card-title mb-0">Filtrar Categorías</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6 col-lg-4">
+                        <label for="searchString" class="form-label">Nombre:</label>
+                        <input type="text" name="searchString" value="@searchStringNombre" class="form-control" placeholder="Buscar por nombre" />
+                    </div>
+                    <div class="col-md-auto d-flex align-items-end">
+                        <input type="hidden" name="showInactive" value="@showInactive.ToString().ToLower()" /> 
+                        <button type="submit" class="btn btn-dark me-2">
+                        <i class="bi bi-funnel-fill"></i> Filtrar
+                        </button>
+                        <a asp-action="Index"
+                         asp-route-showInactive="@showInactive"
+                        class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle-fill"></i> Limpiar Filtros
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="card-title mb-0">
+                Listado de Categorías @(showInactive ? "(Inactivas)" : "(Activas)")
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-bordered caption-top">
+                        <caption>Total de categorías: @Model.Count()</caption>
+                        <thead class="table-dark">
+                            <tr>
+                                <th>
+                                    @Html.DisplayNameFor(model => model.Nombre)
+                                </th>
+                                @if (showInactive) 
+                                {
+                                    <th>
+                                        @Html.DisplayNameFor(model => model.EstaActiva)
+                                    </th>
+                                }
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model) {
+                                <tr>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Nombre)
+                                    </td>
+                                    @if (showInactive)
+                                    {
+                                        <td>
+                                            @if (item.EstaActiva)
+                                            {
+                                                <span class="badge bg-success">Sí</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">No</span>
+                                            }
+                                        </td>
+                                    }
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Acciones de categoría">
+                                            @if (item.EstaActiva)
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary" title="Editar">
+                                                    <i class="bi bi-pencil-fill"></i>
+                                                </a>
+                                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info" title="Detalles">
+                                                    <i class="bi bi-info-circle-fill"></i>
+                                                </a>
+                                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger" title="Eliminar (Desactivar)">
+                                                    <i class="bi bi-trash-fill"></i>
+                                                </a>
+                                            }
+                                            else 
+                                            {
+                                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info" title="Ver Detalles (Inactiva)">
+                                                    <i class="bi bi-info-circle-fill"></i>
+                                                </a>
+                                                <a asp-action="Activar" asp-route-id="@item.Id" class="btn btn-outline-success" title="Activar Categoría">
+                                                    <i class="bi bi-toggle-on"></i> Activar
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+
+                <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+                    <p class="mb-0 text-muted">
+                        Página @(currentPage) de @totalPages
+                    </p>
+
+                    <nav aria-label="Navegación de Páginas">
+                        <ul class="pagination justify-content-end mb-0">
+                            <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-pageNumber="@(currentPage - 1)"
+                                   asp-route-searchStringNombre="@searchStringNombre"
+                                   asp-route-showInactive="@showInactive" 
+                                   aria-label="Anterior">
+                                    <span aria-hidden="true">&laquo;</span>
+                                    <span class="visually-hidden">Anterior</span>
+                                </a>
+                            </li>
+
+                            @for (int i = 1; i <= totalPages; i++)
+                            {
+                                <li class="page-item @(i == currentPage ? "active" : "")">
+                                    <a class="page-link" asp-action="Index"
+                                       asp-route-pageNumber="@i"
+                                       asp-route-searchStringNombre="@searchStringNombre"
+                                       asp-route-showInactive="@showInactive">@i</a> 
+                                </li>
+                            }
+
+                            <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                               <a class="page-link" asp-action="Index"
+                                   asp-route-pageNumber="@(currentPage + 1)"
+                                   asp-route-searchStringNombre="@searchStringNombre"
+                                   asp-route-showInactive="@showInactive"
+                                   aria-label="Siguiente">
+                                    <span aria-hidden="true">&raquo;</span>
+                                    <span class="visually-hidden">Siguiente</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center" role="alert">
+                    <i class="bi bi-info-circle-fill"></i> No se encontraron categorías @(showInactive ? "inactivas" : "activas") que coincidan con los criterios de búsqueda.
+                </div>
+            }
+        </div>
+    </div>
+</div>

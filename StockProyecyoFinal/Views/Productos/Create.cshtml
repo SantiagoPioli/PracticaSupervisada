@@ -1,0 +1,141 @@
+﻿@model StockProyecyoFinal.Models.Producto
+
+@{
+    ViewData["Title"] = "Crear Nuevo Producto";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4 text-success">Crear Nuevo Producto</h1>
+    <hr class="mb-4" /> 
+
+    <div class="card shadow-sm">
+ 
+        <div class="card-header bg-success text-white">
+            <h5 class="card-title mb-0">Detalles del Producto</h5>
+        </div>
+        <div class="card-body">
+
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div> 
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <div class="mb-3">
+                                <label asp-for="Nombre" class="form-label"></label>
+                                <input asp-for="Nombre" class="form-control" id="nombreInput" /> 
+                                <span asp-validation-for="Nombre" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Descripcion" class="form-label"></label>
+                                <textarea asp-for="Descripcion" class="form-control" rows="3" id="descripcionInput"></textarea>     
+                                <span asp-validation-for="Descripcion" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="CategoriaId" class="form-label"></label>
+                                <select asp-for="CategoriaId" class="form-select" asp-items="ViewBag.CategoriaId" id="categoriaIdInput"></select> 
+                                <span asp-validation-for="CategoriaId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                        
+
+                            <div class="mb-3">
+                                <label asp-for="Precio" class="form-label"></label>
+                                <input asp-for="Precio" class="form-control" id="precioInput" type="number" step="0.01" />
+                                <span asp-validation-for="Precio" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Stock" class="form-label"></label>
+                                <input asp-for="Stock" class="form-control" id="stockInput" type="number" /> 
+                                <span asp-validation-for="Stock" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="StockMinimo" class="form-label"></label>
+                                <input asp-for="StockMinimo" class="form-control" type="number" /> 
+                                <span asp-validation-for="StockMinimo" class="text-danger"></span>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="bi bi-save"></i> Crear Producto
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left-circle"></i> Volver a la Lista
+                        </a>
+                    </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            $('#codigoBarraInput').on('keypress', function (e) {
+                if (e.which === 13) { 
+                    e.preventDefault(); 
+                    var barcode = $(this).val();
+                    $('#barcodeSearchError').text(''); 
+
+                    if (barcode) {
+                        $.ajax({
+                            url: '@Url.Action("GetProductByBarcode", "Productos")', 
+                            type: 'GET',
+                            data: { barcode: barcode },
+                            success: function (product) {
+                                if (product) {
+                                    $('#nombreInput').val(product.nombre);
+                                    $('#descripcionInput').val(product.descripcion);
+                                    $('#precioInput').val(product.precio);
+                                    $('#stockInput').val(product.stock);
+                                    $('#barcodeSearchError').text(''); 
+                                } else {
+                                    $('#barcodeSearchError').text('Producto no encontrado para el código de barras: ' + barcode);
+                                    $('#nombreInput').val('');
+                                    $('#descripcionInput').val('');
+                                    $('#precioInput').val('');
+                                    $('#stockInput').val('');
+                                }
+                            },
+                            error: function (xhr, status, error) {
+                                $('#barcodeSearchError').text('Error al buscar el producto: ' + xhr.responseText);
+                                console.error('Error AJAX al buscar producto por código de barras:', xhr.responseText);
+                                $('#nombreInput').val('');
+                                $('#descripcionInput').val('');
+                                $('#precioInput').val('');
+                                $('#stockInput').val('');
+                            }
+                        });
+                    } else {
+                        $('#barcodeSearchError').text('Por favor, ingrese un código de barras.');
+                    }
+                }
+            });
+
+       
+            $('#scanButton').on('click', function () {
+                var barcode = $('#codigoBarraInput').val();
+                if (barcode) {
+                    $('#codigoBarraInput').trigger($.Event('keypress', { which: 13 })); 
+                } else {
+                    $('#barcodeSearchError').text('Ingrese un código de barras para simular la búsqueda.');
+                }
+            });
+        });
+    </script>
+}

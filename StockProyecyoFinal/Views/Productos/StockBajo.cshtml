@@ -1,0 +1,70 @@
+﻿@model List<StockProyecyoFinal.Models.Producto>
+
+@{
+    ViewData["Title"] = "Productos con Stock Bajo";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg p-4 mb-5 bg-white rounded">
+        <div class="card-header bg-warning text-dark text-center py-3 rounded-top">
+            <h2 class="card-title mb-0"><i class="bi bi-exclamation-triangle-fill"></i> Productos con Stock Bajo</h2> 
+        </div>
+        <div class="card-body">
+            <p class="lead text-muted text-center mb-4">
+                <i class="bi bi-info-circle"></i> Esta lista muestra los productos cuyo stock actual es igual o inferior a su stock mínimo definido.
+            </p>
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="alert alert-success text-center" role="alert">
+                    <h4 class="alert-heading"><i class="bi bi-check-circle-fill"></i> ¡Excelente!</h4>
+                    <p>No hay productos con stock bajo en este momento. ¡Tu inventario está en óptimas condiciones!</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped table-bordered align-middle caption-top">
+                        <caption>Productos que necesitan atención: <span class="fw-bold text-danger">@Model.Count</span></caption>
+                        <thead class="table-dark">
+                            <tr>
+                                <th><i class="bi bi-tag"></i> @Html.DisplayNameFor(model => model.FirstOrDefault().Nombre)</th>
+                                <th><i class="bi bi-upc"></i> @Html.DisplayNameFor(model => model.FirstOrDefault().CodigoBarra)</th>
+                                <th class="text-center"><i class="bi bi-boxes"></i> @Html.DisplayNameFor(model => model.FirstOrDefault().Stock) Actual</th> 
+                                <th class="text-center"><i class="bi bi-bell"></i> @Html.DisplayNameFor(model => model.FirstOrDefault().StockMinimo) </th> 
+                                <th class="text-end"><i class="bi bi-currency-dollar"></i> @Html.DisplayNameFor(model => model.FirstOrDefault().Precio)</th> 
+                                <th class="text-center"><i class="bi bi-pencil-square"></i> Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr class="table-warning">
+                                    <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.CodigoBarra)</td>
+                                    <td class="text-center fw-bold text-danger">@Html.DisplayFor(modelItem => item.Stock)</td> 
+                                    <td class="text-center">@Html.DisplayFor(modelItem => item.StockMinimo)</td>
+                                    <td class="text-end">@Html.DisplayFor(modelItem => item.Precio)</td>
+                                    <td class="text-center">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-primary" title="Editar"><i class="bi bi-pencil"></i> Editar</a>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info" title="Detalles"><i class="bi bi-info-circle"></i> Detalles</a> 
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="text-center mt-4 mb-5">
+        <a asp-action="Index" asp-controller="Productos" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left-circle"></i> Volver a la Lista de Productos
+        </a>
+    </div>
+</div>

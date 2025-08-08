@@ -1,0 +1,115 @@
+﻿@model StockProyecyoFinal.Models.Pedido
+
+@{
+    ViewData["Title"] = "Cancelar Pedido";
+}
+
+
+
+<div class="container py-5"> 
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10"> 
+            <div class="card shadow-lg border-0 rounded-lg mt-5"> 
+                <div class="card-header bg-danger text-white text-center py-4"> 
+                    <h1 class="h3 font-weight-bold my-0">Cancelar Pedido #@Model.Id</h1> 
+                </div>
+                <div class="card-body p-4">
+                    <h3 class="h5 mb-4 text-center text-muted">¿Estás seguro de que quieres cancelar este pedido?</h3>
+                    
+                    <div class="alert alert-danger mb-4" role="alert"> 
+                        <i class="fas fa-exclamation-triangle me-2"></i> ¡Atención! Esta acción marcará el pedido como cancelado y no se podrá revertir. 
+                    </div>
+
+                    <div class="mb-4"> 
+                        <h4 class="mb-3">Detalles del Pedido a Cancelar</h4>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-3"> 
+                                @Html.DisplayNameFor(model => model.FechaPedido)
+                            </dt>
+                            <dd class="col-sm-9"> 
+                                @Html.DisplayFor(model => model.FechaPedido)
+                            </dd>
+                            <dt class="col-sm-3">
+                                @Html.DisplayNameFor(model => model.Cliente)
+                            </dt>
+                            <dd class="col-sm-9">
+                                @Html.DisplayFor(model => model.Cliente.Nombre)
+                            </dd>
+                            <dt class="col-sm-3">
+                                @Html.DisplayNameFor(model => model.TotalPedido)
+                            </dt>
+                            <dd class="col-sm-9">
+
+                                @Model.TotalPedido.ToString("C2", new System.Globalization.CultureInfo("es-AR"))
+                            </dd>
+                            <dt class="col-sm-3">
+                                @Html.DisplayNameFor(model => model.Estado)
+                            </dt>
+                            <dd class="col-sm-9">
+                              
+                                <span class="badge @(Model.Estado == StockProyecyoFinal.Models.EstadoPedido.Pendiente ? "bg-warning text-dark" : Model.Estado == StockProyecyoFinal.Models.EstadoPedido.Completado ? "bg-success" : "bg-danger")">
+                                    @Html.DisplayFor(model => model.Estado)
+                                </span>
+                            </dd>
+                        </dl>
+                    </div>
+
+                    <h5 class="mt-4"><i class="fas fa-list-ul me-2"></i> Artículos Incluidos en el Pedido:</h5> 
+                    @if (Model.Detalles != null && Model.Detalles.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover table-bordered table-sm caption-top">
+                                <caption>Total de artículos: @Model.Detalles.Count()</caption>
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Fruta/Verdura</th>
+                                        <th>Cantidad (Kg)</th>
+                                        <th>Precio Unitario (Kg)</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var detalle in Model.Detalles)
+                                    {
+                                        <tr>
+                                            <td>@Html.DisplayFor(modelItem => detalle.NombreFrutaVerdura)</td>
+                                            <td>@detalle.CantidadKg.ToString("N3", new System.Globalization.CultureInfo("es-AR"))</td> 
+                                            <td>@detalle.PrecioUnitarioKg.ToString("C2", new System.Globalization.CultureInfo("es-AR"))</td> 
+                                            <td>@detalle.Subtotal.ToString("C2", new System.Globalization.CultureInfo("es-AR"))</td> 
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="3" class="text-end fw-bold">Total del Pedido:</td>
+                                        <td class="fw-bold">
+                                            @Model.TotalPedido.ToString("C2", new System.Globalization.CultureInfo("es-AR")) 
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center" role="alert">
+                            <i class="fas fa-info-circle me-2"></i> No hay frutas o verduras registradas para este pedido. 
+                        </div>
+                    }
+                </div>
+                <div class="card-footer d-flex justify-content-center"> 
+                    <form asp-action="Delete"> 
+                        <input type="hidden" asp-for="Id" />
+                        <button type="submit" value="Eliminar" class="btn btn-danger btn-lg me-3">
+                            <i class="fas fa-ban me-2"></i> Cancelar Pedido 
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-arrow-left me-2"></i> Volver a la Lista
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

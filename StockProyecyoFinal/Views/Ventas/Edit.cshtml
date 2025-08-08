@@ -1,0 +1,264 @@
+﻿@model StockProyecyoFinal.Models.Venta
+
+@using System.Globalization;
+@{
+    ViewData["Title"] = "Editar Venta";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4 text-warning">Editar Venta</h1>
+    <hr class="mb-4" />
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-white">
+            <h5 class="card-title mb-0">Modificar Detalles de la Venta @Model.Id</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit" id="editVentaForm">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <input type="hidden" asp-for="Id" name="Id" /> 
+                <input type="hidden" asp-for="Total" name="Total" /> 
+
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Fecha" class="form-label"></label>
+                            <input asp-for="Fecha" class="form-control" type="datetime-local" name="Fecha" />
+                            <span asp-validation-for="Fecha" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ClienteId" class="form-label"></label>
+                            <select asp-for="ClienteId" class="form-select" asp-items="ViewBag.ClienteId" name="ClienteId"></select>
+                            <span asp-validation-for="ClienteId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Total" class="form-label"></label>
+                            <span class="form-control-plaintext" id="ventaTotalDisplay">@Model.Total.ToString("C2", new CultureInfo("es-AR"))</span>
+                            <small class="form-text text-muted">El total de la venta se calcula automáticamente.</small>
+                            <span asp-validation-for="Total" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="mt-4 mb-3">Productos de la Venta</h4>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="detallesTable">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad (Kg)</th>
+                                <th>Precio Unitario (Kg)</th>
+                                <th>Subtotal</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Detalles != null && Model.Detalles.Any())
+                            {
+                                var detallesList = Model.Detalles.ToList();
+
+                                for (int i = 0; i < detallesList.Count; i++)
+                                {
+                                    <tr class="detalle-row">
+                                        <input type="hidden" name="Detalles[@i].Id" value="@detallesList[i].Id" class="detalle-id" />
+                                        <input type="hidden" name="Detalles[@i].VentaId" value="@detallesList[i].VentaId" />
+                                        <input type="hidden" name="Detalles[@i].PrecioUnitario" value="@detallesList[i].PrecioUnitario.ToString(CultureInfo.InvariantCulture)" class="precio-unitario" />
+                                        <input type="hidden" name="Detalles[@i].Subtotal" value="@detallesList[i].Subtotal.ToString(CultureInfo.InvariantCulture)" class="subtotal-input" />
+
+                                        <td>
+                                            <select name="Detalles[@i].ProductoId" class="form-select producto-select">
+                                                <option value="">-- Seleccione un Producto --</option>
+                                                @foreach (var producto in (SelectList)ViewBag.Productos)
+                                                {
+                                                    var isSelected = producto.Value == detallesList[i].ProductoId.ToString();
+
+                                                    <option value="@producto.Value" selected="@(isSelected ? "selected" : null)">
+
+                                                        @producto.Text
+
+                                                    </option>
+                                                }
+                                            </select>
+                                            <span class="text-danger" data-valmsg-for="Detalles[@i].ProductoId"></span>
+                                        </td>
+                                        <td>
+                                            <input type="number" name="Detalles[@i].Cantidad" value="@detallesList[i].Cantidad.ToString(CultureInfo.InvariantCulture)" class="form-control cantidad-input" step="0.001" min="0.001" />
+                                            <span class="text-danger" data-valmsg-for="Detalles[@i].Cantidad"></span>
+                                        </td>
+                                        <td>
+                                            <span class="precio-unitario-display">@detallesList[i].PrecioUnitario.ToString("C2", new CultureInfo("es-AR"))</span>
+                                        </td>
+                                        <td>
+                                            <span class="subtotal-display">@detallesList[i].Subtotal.ToString("C2", new CultureInfo("es-AR"))</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-danger btn-sm remove-item-btn"><i class="bi bi-x-circle-fill"></i></button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" class="text-end">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="addItemBtn"><i class="bi bi-plus-circle-fill"></i> Agregar Producto</button>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-save"></i> Guardar Cambios
+                    </button>
+                    <a asp-action="Details" asp-route-id="@Model?.Id" class="btn btn-info me-2">
+                        <i class="bi bi-info-circle"></i> Ver Detalles
+                    </a>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left-circle"></i> Volver a la Lista
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            let itemIndex = $('#detallesTable tbody .detalle-row').length;
+
+            const newRowTemplate = (index) => `
+                <tr class="detalle-row">
+                    <input type="hidden" name="Detalles[${index}].Id" value="0" class="detalle-id" />
+                    <input type="hidden" name="Detalles[${index}].VentaId" value="@Model.Id" />
+                    <input type="hidden" name="Detalles[${index}].PrecioUnitario" value="0" class="precio-unitario" />
+                    <input type="hidden" name="Detalles[${index}].Subtotal" value="0" class="subtotal-input" />
+                    <td>
+                        <select name="Detalles[${index}].ProductoId" class="form-select producto-select">
+                            <option value="">-- Seleccione un Producto --</option>
+                            @foreach (var producto in (SelectList)ViewBag.Productos)
+                            {
+                                <option value="@producto.Value">@producto.Text</option>
+                            }
+                        </select>
+                        <span class="text-danger" data-valmsg-for="Detalles[${index}].ProductoId"></span>
+                    </td>
+                    <td>
+                        <input type="number" name="Detalles[${index}].Cantidad" value="0.001" class="form-control cantidad-input" step="0.001" min="0.001" />
+                        <span class="text-danger" data-valmsg-for="Detalles[${index}].Cantidad"></span>
+                    </td>
+                    <td>
+                        <span class="precio-unitario-display">0,00</span>
+                    </td>
+                    <td>
+                        <span class="subtotal-display">0,00</span>
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm remove-item-btn"><i class="bi bi-x-circle-fill"></i></button>
+                    </td>
+                </tr>
+            `;
+
+            $('#addItemBtn').on('click', function () {
+                const newRowHtml = newRowTemplate(itemIndex);
+                $('#detallesTable tbody').append(newRowHtml);
+                var newRow = $('#detallesTable tbody tr:last');
+                $.validator.unobtrusive.parse(newRow); 
+                itemIndex++;
+                updateTotalVenta();
+            });
+
+            $('#detallesTable').on('click', '.remove-item-btn', function () {
+                $(this).closest('.detalle-row').remove();
+                updateTotalVenta();
+                reindexDetalles();
+            });
+
+            function reindexDetalles() {
+                $('#detallesTable tbody .detalle-row').each(function (i) {
+                    $(this).find('[name^="Detalles["]').each(function () {
+                        const currentName = $(this).attr('name');
+                        const newName = currentName.replace(/Detalles\[\d+\]/, `Detalles[${i}]`);
+                        $(this).attr('name', newName);
+                        const currentDataValMsg = $(this).attr('data-valmsg-for');
+                        if (currentDataValMsg) {
+                            const newDataValMsg = currentDataValMsg.replace(/Detalles\[\d+\]/, `Detalles[${i}]`);
+                            $(this).attr('data-valmsg-for', newDataValMsg);
+                        }
+                    });
+                });
+                itemIndex = $('#detallesTable tbody .detalle-row').length; 
+            }
+
+            $('#detallesTable').on('change', '.producto-select', async function () {
+                const row = $(this).closest('.detalle-row');
+                const productoId = $(this).val();
+                const precioUnitarioInput = row.find('.precio-unitario');
+                const precioUnitarioDisplay = row.find('.precio-unitario-display');
+
+                if (productoId) {
+                    try {
+                        const response = await fetch(`/Productos/GetPrecio/${productoId}`);
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        const data = await response.json();
+                        precioUnitarioInput.val(data.precio.toFixed(2)); 
+                        precioUnitarioDisplay.text(data.precio.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' }));
+                    } catch (error) {
+                        console.error("Error al obtener precio del producto:", error);
+                        precioUnitarioInput.val(0);
+                        precioUnitarioDisplay.text('0,00');
+                    }
+                } else {
+                    precioUnitarioInput.val(0);
+                    precioUnitarioDisplay.text('0,00');
+                }
+                updatePrecioAndSubtotal(row);
+            });
+
+            $('#detallesTable').on('input', '.cantidad-input', function () {
+                updatePrecioAndSubtotal($(this).closest('.detalle-row'));
+            });
+
+            function updatePrecioAndSubtotal(row) {
+                const cantidad = parseFloat(row.find('.cantidad-input').val().replace(',', '.')) || 0;
+                const precio = parseFloat(row.find('.precio-unitario').val().replace(',', '.')) || 0;
+                const subtotal = cantidad * precio;
+
+                row.find('.subtotal-input').val(subtotal.toFixed(2)); 
+                row.find('.subtotal-display').text(subtotal.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' }));
+
+                updateTotalVenta();
+            }
+
+            function updateTotalVenta() {
+                let total = 0;
+                $('#detallesTable tbody .detalle-row').each(function () {
+                    const subtotal = parseFloat($(this).find('.subtotal-input').val()) || 0;
+                    total += subtotal;
+                });
+                $('#ventaTotalDisplay').text(total.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' }));
+                $('input[name="Total"]').val(total.toFixed(2));
+            }
+
+            $('#detallesTable tbody .detalle-row').each(function () {
+                updatePrecioAndSubtotal($(this));
+            });
+            updateTotalVenta();
+        });
+    </script>
+}

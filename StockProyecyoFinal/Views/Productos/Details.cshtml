@@ -1,0 +1,70 @@
+﻿@model StockProyecyoFinal.Models.Producto
+
+@{
+    ViewData["Title"] = "Detalles del Producto";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4 text-info">Detalles del Producto</h1>
+    <hr class="mb-4" /> 
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="card-title mb-0">Información del Producto: <span class="fw-bold">@Model.Nombre</span></h5>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3 text-truncate">
+                    @Html.DisplayNameFor(model => model.Nombre)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.Nombre)
+                </dd>
+
+                <dt class="col-sm-3 text-truncate">
+                    @Html.DisplayNameFor(model => model.Descripcion)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.Descripcion)
+                </dd>
+
+                <dt class="col-sm-3 text-truncate">
+                    @Html.DisplayNameFor(model => model.Categoria)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.Categoria.Nombre)
+                </dd>
+
+                <dt class="col-sm-3 text-truncate">
+                    @Html.DisplayNameFor(model => model.Precio)
+                </dt>
+                <dd class="col-sm-9">
+                    @Model.Precio.ToString("C2", new System.Globalization.CultureInfo("es-AR"))</>
+                </dd>
+
+                <dt class="col-sm-3 text-truncate">
+                    @Html.DisplayNameFor(model => model.Stock)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.Stock)
+                </dd>
+
+                <dt class="col-sm-3 text-truncate">
+                    @Html.DisplayNameFor(model => model.StockMinimo)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.StockMinimo)
+                </dd>
+
+            </dl>
+        </div>
+        <div class="card-footer d-flex justify-content-end bg-light">
+            <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-primary me-2">
+                <i class="bi bi-pencil-fill"></i> Editar
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left-circle"></i> Volver a la Lista
+            </a>
+        </div>
+    </div>
+</div>

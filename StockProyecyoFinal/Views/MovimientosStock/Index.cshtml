@@ -1,0 +1,76 @@
+﻿@model List<StockProyecyoFinal.Models.MovimientoStock>
+
+@{
+    ViewData["Title"] = "Historial de Movimientos de Stock";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg p-4 mb-5 bg-white rounded">
+        <div class="card-header bg-primary text-white text-center py-3 rounded-top">
+            <h2 class="card-title mb-0"><i class="bi bi-clock-history"></i> Historial de Movimientos de Stock</h2> 
+        </div>
+        <div class="card-body">
+            <p class="mb-4 d-flex justify-content-center justify-content-md-start gap-3">
+                <a asp-action="RegistrarEntrada" class="btn btn-success btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Registrar Entrada
+                </a>
+                <a asp-action="RegistrarSalida" class="btn btn-danger btn-lg">
+                    <i class="bi bi-box-arrow-up-right"></i> Registrar Salida
+                </a>
+            </p>
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped table-bordered caption-top">
+                        <caption>Total de Movimientos: <span class="fw-bold">@Model.Count</span></caption>
+                        <thead class="table-dark">
+                            <tr>
+                                <th><i class="bi bi-box"></i> @Html.DisplayNameFor(model => model.FirstOrDefault().Producto.Nombre)</th>
+                                <th><i class="bi bi-calculator"></i> @Html.DisplayNameFor(model => model.FirstOrDefault().Cantidad)</th>
+                                <th><i class="bi bi-arrow-left-right"></i> @Html.DisplayNameFor(model => model.FirstOrDefault().Tipo)</th>
+                                <th><i class="bi bi-calendar-event"></i> @Html.DisplayNameFor(model => model.FirstOrDefault().FechaMovimiento)</th>
+                                <th><i class="bi bi-chat-left-text"></i> @Html.DisplayNameFor(model => model.FirstOrDefault().Descripcion)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr class="@(item.Tipo == TipoMovimiento.Entrada ? "table-success" : (item.Tipo == TipoMovimiento.Salida ? "table-danger" : ""))">
+                                    <td>@Html.DisplayFor(modelItem => item.Producto.Nombre)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.Cantidad)</td>
+                                    <td>
+                                        @if (item.Tipo == TipoMovimiento.Entrada)
+                                        {
+                                            <span class="badge bg-success"><i class="bi bi-arrow-down-left"></i> Entrada</span>
+                                        }
+                                        else if (item.Tipo == TipoMovimiento.Salida)
+                                        {
+                                            <span class="badge bg-danger"><i class="bi bi-arrow-up-right"></i> Salida</span>
+                                        }
+                                        else
+                                        {
+                                            @Html.DisplayFor(modelItem => item.Tipo)
+                                        }
+                                    </td>
+                                    <td>@Html.DisplayFor(modelItem => item.FechaMovimiento)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.Descripcion)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center" role="alert">
+                    <i class="bi bi-info-circle"></i> No hay movimientos de stock registrados. ¡Comience registrando una entrada o salida!
+                </div>
+            }
+        </div>
+    </div>
+</div>

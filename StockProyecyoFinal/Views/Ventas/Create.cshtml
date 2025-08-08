@@ -1,0 +1,154 @@
+﻿@model StockProyecyoFinal.Models.VentaViewModel
+
+@{
+    ViewData["Title"] = "Registrar Nueva Venta";
+
+   var productosJson = Json.Serialize(ViewBag.ProductosDisponibles);
+}
+
+<div class="container mt-4"> 
+    <h1 class="mb-4 text-success">Registrar Nueva Venta</h1>
+    <hr class="mb-4" /> 
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h5 class="card-title mb-0">Información de la Venta</h5>
+        </div>
+        <div class="card-body"> 
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                <div class="mb-3"> 
+                    <label asp-for="ClienteId" class="form-label">Cliente:</label>
+                    <select asp-for="ClienteId" class="form-select" asp-items="ViewBag.ClienteId">
+                        <option value="">-- Seleccione un Cliente --</option> 
+                    </select>
+                    <span asp-validation-for="ClienteId" class="text-danger"></span>
+                </div>
+
+                <h5 class="mt-4 mb-3 text-secondary">
+                    <i class="bi bi-cart-fill"></i> Detalles de la Venta
+                </h5>
+                <p class="text-muted small">Agregue los productos que componen esta venta.</p>
+
+                <div class="table-responsive mb-3"> 
+                    <table class="table table-striped table-bordered table-sm" id="productosTable"> 
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-end">Precio Unitario</th>
+                                <th class="text-end">Cantidad</th>
+                                <th class="text-end">Subtotal</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                        <tfoot class="table-light"> 
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">Total Venta:</td>
+                                <td class="text-end"><strong id="totalVenta">0.00</strong></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <button type="button" id="addProductoBtn" class="btn btn-info mb-3">
+                    <i class="bi bi-plus-lg"></i> Añadir Producto
+                </button>
+
+                <div class="d-flex justify-content-end mt-4"> 
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-bag-fill"></i> Crear Venta
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left-circle"></i> Volver a la Lista
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script type="text/javascript">
+        var productosDisponibles = @Html.Raw(productosJson);
+
+             console.log("Productos Disponibles (JS):", productosDisponibles);
+            console.log("Tipo de productosDisponibles:", typeof productosDisponibles);
+            console.log("Es un array?:", Array.isArray(productosDisponibles));
+        var itemCount = 0; 
+
+        function addProductRow() {
+            var tableBody = $('#productosTable tbody');
+            var newRow = `
+                        <tr>
+                            <td>
+                                <select name="Items[${itemCount}].ProductoId" class="form-control producto-select">
+                                    <option value="">-- Seleccione un Producto --</option>
+                                    ${productosDisponibles.map(p => `<option value="${p.id}" data-precio="${p.precio}">${p.nombre} (Stock: ${p.stock})</option>`).join('')}
+                                </select>
+                            </td>
+                            <td><input type="text" class="form-control precio-unitario" readonly /></td>
+                            <td><input type="number" name="Items[${itemCount}].Cantidad" class="form-control cantidad-input" min="1"  /></td>
+                            <td><input type="text" class="form-control subtotal" readonly value="0.00" /></td>
+                            <td><button type="button" class="btn btn-danger btn-sm remove-row">X</button></td>
+                        </tr>
+                    `;
+            tableBody.append(newRow);
+            itemCount++;
+            updateTotal(); 
+        }
+
+        function updateTotal() {
+            var total = 0;
+            $('#productosTable tbody tr').each(function () {
+                var cantidad = parseFloat($(this).find('.cantidad-input').val() || 0);
+                var precio = parseFloat($(this).find('.precio-unitario').val() || 0);
+                var subtotal = cantidad * precio;
+                $(this).find('.subtotal').val(subtotal.toFixed(2));
+                total += subtotal;
+            });
+            $('#totalVenta').text(total.toFixed(2));
+        }
+
+        $(document).ready(function () {
+            addProductRow();
+
+            $('#addProductoBtn').on('click', function () {
+                addProductRow();
+            });
+
+            $(document).on('change', '.producto-select', function () {
+                var selectedProduct = $(this).find('option:selected');
+                var precio = selectedProduct.data('precio');
+                var row = $(this).closest('tr');
+                row.find('.precio-unitario').val(precio ? precio.toFixed(2) : '0.00');
+                updateTotal();
+            });
+
+            $(document).on('input', '.cantidad-input', function () {
+                var row = $(this).closest('tr');
+                var cantidad = parseFloat($(this).val());
+                var precio = parseFloat(row.find('.precio-unitario').val());
+                if (isNaN(cantidad) || cantidad < 1) { 
+                    $(this).val(1);
+                    cantidad = 1;
+                }
+                var subtotal = cantidad * precio;
+                row.find('.subtotal').val(subtotal.toFixed(2));
+                updateTotal();
+            });
+
+            $(document).on('click', '.remove-row', function () {
+                $(this).closest('tr').remove();
+                updateTotal();
+            });
+        });
+    </script>
+}

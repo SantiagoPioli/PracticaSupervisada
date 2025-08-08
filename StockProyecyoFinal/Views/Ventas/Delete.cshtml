@@ -1,0 +1,57 @@
+﻿@model StockProyecyoFinal.Models.Venta
+
+@{
+    ViewData["Title"] = "Eliminar Venta"; // Título más descriptivo
+}
+
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9"> 
+            <div class="card shadow-lg border-0 rounded-lg mt-5">
+                <div class="card-header bg-danger text-white text-center py-4"> 
+                    <h1 class="h3 font-weight-bold my-0">@ViewData["Title"]</h1>
+                </div>
+                <div class="card-body p-4">
+                    <h3 class="h5 mb-4 text-center text-muted">¿Estás seguro de que quieres eliminar esta venta?</h3>
+                    <hr class="my-4" />
+
+                    <div class="mb-4"> 
+                        <h4 class="mb-3">Detalles de la Venta</h4>
+                        <dl class="row">
+                            <dt class = "col-sm-3"> 
+                                @Html.DisplayNameFor(model => model.Fecha)
+                            </dt>
+                            <dd class = "col-sm-9"> 
+                                @Html.DisplayFor(model => model.Fecha)
+                            </dd>
+                            <dt class = "col-sm-3">
+                                @Html.DisplayNameFor(model => model.Cliente)
+                            </dt>
+                            <dd class = "col-sm-9">
+                                @Html.DisplayFor(model => model.Cliente.Nombre)
+                            </dd>
+                            <dt class = "col-sm-3">
+                                @Html.DisplayNameFor(model => model.Total)
+                            </dt>
+                            <dd class = "col-sm-9">
+                                @Model.Total.ToString("C2", new System.Globalization.CultureInfo("es-AR"))
+                            </dd>
+                        </dl>
+                    </div>
+                   
+                    <form asp-action="Delete" class="d-flex justify-content-center mt-4"> 
+                        <input type="hidden" asp-for="Id" />
+                        <button type="submit" class="btn btn-danger btn-lg me-3"> 
+                            <i class="fas fa-trash-alt me-2"></i> Eliminar 
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary btn-lg"> 
+                            <i class="fas fa-arrow-left me-2"></i> Volver a la Lista
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

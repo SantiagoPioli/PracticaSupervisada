@@ -1,0 +1,214 @@
+﻿@model StockProyecyoFinal.Models.Pedido
+
+@{
+    ViewData["Title"] = "Crear Nuevo Pedido";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4 text-success">Crear Nuevo Pedido</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h5 class="card-title mb-0">Detalles del Pedido</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" id="pedidoForm">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="ClienteId" class="form-label">Cliente:</label>
+                    <select asp-for="ClienteId" class="form-select" asp-items="ViewBag.ClienteId">
+                        <option value="">-- Seleccione un Cliente --</option>
+                    </select>
+                    <span asp-validation-for="ClienteId" class="text-danger"></span>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="mb-4">
+                    <h5 class="mb-3"><i class="bi bi-cart-fill"></i> Artículos del Pedido:</h5>
+                    <table class="table table-striped table-hover table-bordered caption-top" id="detallesPedidoTable">
+                        <caption>Artículos del pedido: <span id="itemCount">0</span></caption>
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="width: 35%;">Fruta/Verdura</th>
+                                <th style="width: 15%;">Cantidad (Kg)</th>
+                                <th style="width: 20%;">Precio Unitario (Kg)</th>
+                                <th style="width: 20%;">Subtotal </th>
+                                <th style="width: 10%;" class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr id="no-items-row">
+                                <td colspan="5" class="text-center text-muted py-4">Aún no se han añadido artículos. Utilice el botón "Añadir Artículo".</td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">Total General del Pedido:</td>
+                                <td class="fw-bold"><input type="text" id="totalGeneralDisplay" class="form-control form-control-sm text-end bg-light fw-bold" value="0.00" readonly /></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <button type="button" class="btn btn-outline-success btn-sm" id="addDetalleBtn">
+                        <i class="bi bi-plus-circle"></i> Añadir Artículo
+                    </button>
+                    <span id="detallesValidationMessage" class="text-danger"></span> 
+                </div>
+
+                <div class="d-flex justify-content-start mt-4">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-check-circle-fill"></i> Crear Pedido
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left-circle"></i> Volver a la Lista
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+  let detalleIndex = 0; 
+
+        function reapplyValidation() {
+            $('form#pedidoForm').removeData('validator');
+            $('form#pedidoForm').removeData('unobtrusiveValidation');
+            $.validator.unobtrusive.parse('form#pedidoForm');
+        }
+
+        function addDetalleRow(initialData = null) {
+            $('#no-items-row').remove();
+
+            const currentId = detalleIndex; 
+
+            const nombreFrutaVerdura = initialData ? initialData.nombreFrutaVerdura : '';
+            const cantidadKg = initialData ? parseFloat(initialData.cantidadKg).toFixed(3) : '0.000';
+            const precioUnitarioKg = initialData ? parseFloat(initialData.precioUnitarioKg).toFixed(3) : '0.000';
+            const subtotal = initialData ? parseFloat(initialData.subtotal).toFixed(3) : '0.000';
+
+            value = "${cantidadKg}"
+            value = "${precioUnitarioKg}"
+
+            const newRow = `
+                <tr id="row-${currentId}">
+                    <td>
+                            <input type="text" name="detalles[${currentId}].NombreFrutaVerdura" class="form-control input-nombre-fruta-verdura"
+                            placeholder="Nombre de Fruta/Verdura"
+                            value="${nombreFrutaVerdura}"
+                            required />
+                    </td>
+                           <td>
+                               <input type="text" name="detalles[${currentId}].CantidadKg" class="form-control input-cantidad"
+                    value="${cantidadKg}"
+                    data-val="true" data-val-required="La cantidad (Kg) es obligatoria."
+                    
+                <span class="text-danger field-validation-valid" data-valmsg-for="detalles[${currentId}].CantidadKg" data-val-msg-replace="true"></span>
+            </td>
+            <td>
+            <input type="text" name="detalles[${currentId}].PrecioUnitarioKg" class="form-control input-precio"
+                value="${precioUnitarioKg}"
+                data-val="true" data-val-required="El precio unitario (Kg) es obligatorio."
+                
+            <span class="text-danger field-validation-valid" data-valmsg-for="detalles[${currentId}].PrecioUnitarioKg" data-val-msg-replace="true"></span>
+                    </td>
+                     <td>
+                        <input type="text" class="form-control input-subtotal" value="${subtotal}" readonly />
+                        <input type="hidden" name="detalles[${currentId}].Subtotal" value="${subtotal}" />
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm remove-detalle-btn" data-index="${currentId}">Eliminar</button>
+                    </td>
+                </tr>
+            `;
+            $('#detallesPedidoTable tbody').append(newRow);
+            detalleIndex++; 
+            updateTotalGeneral();
+            reapplyValidation();
+        }
+
+        function removeDetalleRow(index) {
+            $(`#row-${index}`).remove();
+            updateTotalGeneral();
+            if ($('#detallesPedidoTable tbody tr').length === 0) {
+                $('#detallesPedidoTable tbody').append('<tr id="no-items-row"><td colspan="5" class="text-center text-muted">Aún no se han añadido artículos.</td></tr>');
+            }
+            reapplyValidation();
+        }
+
+        function calculateSubtotal(row) {
+
+            const cantidadStr = row.find('.input-cantidad').val();
+            const precioStr = row.find('.input-precio').val();
+
+            const cantidad = parseFloat(cantidadStr.replace(',', '.'));
+            const precio = parseFloat(precioStr.replace(',', '.'));
+
+            const subtotal = (isNaN(cantidad) || isNaN(precio)) ? 0 : cantidad * precio;
+
+            row.find('.input-subtotal').val(subtotal.toFixed(2).replace('.', ','));
+            row.find('input[name$=".Subtotal"]').val(subtotal.toFixed(2).replace('.', ','));
+
+            return subtotal;
+        }
+
+        function updateTotalGeneral() {
+            let total = 0;
+            $('#detallesPedidoTable tbody tr').each(function () {
+                if ($(this).attr('id') !== 'no-items-row') {
+                    total += calculateSubtotal($(this));
+                }
+            });
+            $('#totalGeneralDisplay').val(total.toFixed(2).replace('.', ','));
+        }
+
+        $(document).ready(function () {
+            $('#addDetalleBtn').on('click', function() {
+                addDetalleRow();
+            });
+
+            $('#detallesPedidoTable').on('click', '.remove-detalle-btn', function () {
+                const index = $(this).data('index');
+                removeDetalleRow(index);
+            });
+
+            $('#detallesPedidoTable').on('input', '.input-cantidad, .input-precio', function () {
+
+                let val = $(this).val();
+                val = val.replace(',', '.'); 
+                $(this).val(val);
+
+
+                const row = $(this).closest('tr');
+                calculateSubtotal(row);
+                updateTotalGeneral();
+            });
+
+
+            @if (Model.Detalles != null && Model.Detalles.Any())
+            {
+                <text>
+                $('#no-items-row').remove();
+
+                @foreach (var detalle in Model.Detalles)
+                {
+                    <text> 
+                    addDetalleRow({
+                        nombreFrutaVerdura: '@(detalle.NombreFrutaVerdura?.Replace("'", "\\'") ?? "")',
+                        cantidadKg: @detalle.CantidadKg.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        precioUnitarioKg: @detalle.PrecioUnitarioKg.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        subtotal: @detalle.Subtotal.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    });
+                    </text> 
+                }
+                updateTotalGeneral(); 
+                reapplyValidation();  
+                </text> 
+            }
+        });
+        
+    </script>
+}
